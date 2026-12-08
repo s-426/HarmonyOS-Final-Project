@@ -44,6 +44,9 @@ export class RuleValidator {
     if (deviceIds.indexOf(rule.targetId) < 0) {
       return `目标设备 ${rule.targetId} 不存在`;
     }
+    if (!Number.isFinite(rule.targetLevel)) {
+      return '目标档位不是有效数值';
+    }
     if (rule.targetLevel < 0 || rule.targetLevel > 100) {
       return `目标档位 ${rule.targetLevel} 超出 0~100`;
     }

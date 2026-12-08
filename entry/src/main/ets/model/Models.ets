@@ -236,11 +236,11 @@ export class LogEntry {
   before: string;
   after: string;
 
-  constructor(seq: number, rule: Rule, status: string, reason: string,
+  constructor(seq: number, ruleId: string, ruleName: string, status: string, reason: string,
               deviceId: string, before: string, after: string) {
     this.seq = seq;
-    this.ruleId = rule.id;
-    this.ruleName = rule.name;
+    this.ruleId = ruleId;
+    this.ruleName = ruleName;
     this.status = status;
     this.reason = reason;
     this.deviceId = deviceId;

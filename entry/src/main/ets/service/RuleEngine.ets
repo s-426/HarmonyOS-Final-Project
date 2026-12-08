@@ -42,14 +42,14 @@ export class RuleEngine {
       let rule: Rule = ordered[i];
 
       if (!rule.enabled) {
-        logs.push(new LogEntry(logs.length + 1, rule, LogStatus.DISABLED,
+        logs.push(new LogEntry(logs.length + 1, rule.id, rule.name, LogStatus.DISABLED,
           '规则已停用，跳过求值', rule.targetId, '', ''));
         continue;
       }
 
       let ruleError: string = RuleValidator.checkRule(rule, deviceIds);
       if (ruleError !== '') {
-        logs.push(new LogEntry(logs.length + 1, rule, LogStatus.INVALID,
+        logs.push(new LogEntry(logs.length + 1, rule.id, rule.name, LogStatus.INVALID,
           ruleError, rule.targetId, '', ''));
         continue;
       }
@@ -65,13 +65,13 @@ export class RuleEngine {
 
       let owner: string = RuleEngine.findOwner(ownerDevice, ownerRule, rule.targetId);
       if (owner !== '') {
-        logs.push(new LogEntry(logs.length + 1, rule, LogStatus.CONFLICT,
+        logs.push(new LogEntry(logs.length + 1, rule.id, rule.name, LogStatus.CONFLICT,
           `冲突：${device.label}已由规则 ${owner} 控制，本条按优先级让位`, rule.targetId, before, before));
         continue;
       }
 
       if (device.sameAs(rule.targetPower, rule.targetLevel)) {
-        logs.push(new LogEntry(logs.length + 1, rule, LogStatus.UNCHANGED,
+        logs.push(new LogEntry(logs.length + 1, rule.id, rule.name, LogStatus.UNCHANGED,
           '设备已处于目标状态，不重复下发', rule.targetId, before, before));
         continue;
       }
@@ -81,7 +81,7 @@ export class RuleEngine {
       ownerDevice.push(rule.targetId);
       ownerRule.push(rule.id);
       applied++;
-      logs.push(new LogEntry(logs.length + 1, rule, LogStatus.APPLIED,
+      logs.push(new LogEntry(logs.length + 1, rule.id, rule.name, LogStatus.APPLIED,
         `命中「${rule.conditionText()}」`, rule.targetId, before, device.describe()));
     }
 

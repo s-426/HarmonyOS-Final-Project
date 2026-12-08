@@ -1,4 +1,4 @@
-import { Condition, DeviceState, Rule } from '../model/Models';
+import { Condition, DeviceState, LogEntry, Rule } from '../model/Models';
 
 /**
  * 存档编解码：把规则与设备序列化成字符串交给 Preferences 保存，重启后再还原成对象。
@@ -28,6 +28,17 @@ class DeviceJson {
   label: string = '';
   power: boolean = false;
   level: number = 0;
+}
+
+class LogJson {
+  seq: number = 0;
+  ruleId: string = '';
+  ruleName: string = '';
+  status: string = '';
+  reason: string = '';
+  deviceId: string = '';
+  before: string = '';
+  after: string = '';
 }
 
 export class RuleCodec {
@@ -110,5 +121,42 @@ export class RuleCodec {
       devices.push(new DeviceState(raw[i].id, raw[i].label, raw[i].power, raw[i].level));
     }
     return devices;
+  }
+
+  /** 执行日志也需要落盘，重启后能对上"上次演练"的过程 */
+  static encodeLogs(logs: LogEntry[]): string {
+    let list: LogJson[] = [];
+    for (let i = 0; i < logs.length; i++) {
+      let item: LogJson = new LogJson();
+      item.seq = logs[i].seq;
+      item.ruleId = logs[i].ruleId;
+      item.ruleName = logs[i].ruleName;
+      item.status = logs[i].status;
+      item.reason = logs[i].reason;
+      item.deviceId = logs[i].deviceId;
+      item.before = logs[i].before;
+      item.after = logs[i].after;
+      list.push(item);
+    }
+    return JSON.stringify(list);
+  }
+
+  static decodeLogs(json: string): LogEntry[] {
+    let raw: LogJson[] = [];
+    try {
+      raw = JSON.parse(json) as LogJson[];
+    } catch (err) {
+      throw new Error(`日志存档不是合法 JSON：${(err as Error).message}`);
+    }
+    if (!Array.isArray(raw)) {
+      throw new Error('日志存档格式错误：期望数组');
+    }
+    let logs: LogEntry[] = [];
+    for (let i = 0; i < raw.length; i++) {
+      let item: LogJson = raw[i];
+      logs.push(new LogEntry(item.seq, item.ruleId, item.ruleName, item.status, item.reason,
+        item.deviceId, item.before, item.after));
+    }
+    return logs;
   }
 }
