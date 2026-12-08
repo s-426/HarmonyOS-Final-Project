@@ -14,12 +14,21 @@
 - **Preferences 持久化**：规则、设备状态、日志三 key 落盘，杀进程重开自动恢复
 - **存档编解码**：规则与设备的状态和 JSON 互转，解码时还原类实例（否则规则方法会丢）
 - **需求说明书**：[docs/需求说明书.md](docs/需求说明书.md)
-- **单元测试**：22 条用例、96 个断言，覆盖正常、边界、异常
+- **单元测试**：22 条用例、96 个断言，覆盖正常、边界、异常；模拟器实测 `Tests run: 22, Failure: 0, Error: 0`
 
-## 待完成
+## 运行截图
 
-- 运行截图、录屏与覆盖率截图（提交前补充）
-- 报告见提交的 Word 附件
+| 首页（滑杆 + 四类设备 + 规则列表） | 场景 A 演练后（命中 4 条、生效 3 条） |
+|---|---|
+| ![](docs/screenshots/01-首页.jpeg) | ![](docs/screenshots/02-场景A演练后.jpeg) |
+
+| 执行日志（顺序 / 命中条件 / 冲突让位） | 杀进程重开后的恢复 |
+|---|---|
+| ![](docs/screenshots/03-执行日志.jpeg) | ![](docs/screenshots/04-重启恢复.jpeg) |
+
+架构图：![](docs/screenshots/架构图.png)
+
+录屏见 `docs/demo.mp4`（提交前录制，演示创建规则 → 调环境 → 演练 → 冲突 → 重开恢复）。
 
 ## 开发环境
 
@@ -66,6 +75,20 @@ entry/src/ohosTest/ets/test/
 | RuleEngine.test.ets | 12 | 单条件/双条件命中、优先级执行顺序、同设备冲突、阈值取等、停用规则、环境越界、非法阈值、设备不存在、场景A/B 联动 |
 | RuleValidator.test.ets | 5 | 合法输入、量程端点与越界、重复设备编号、条件缺失、非法比较符、批量校验 |
 | RuleCodec.test.ets | 5 | 规则与设备存档往返、还原后继续求值、非法 JSON、非数组存档 |
+
+### 实测结果
+
+在 API 17 模拟器上安装 `entry-ohosTest` 包后执行：
+
+```
+aa test -b com.shanyuanlu.myapplication -m entry_test -s unittest OpenHarmonyTestRunner -s timeout 60000
+→ Tests run: 22, Failure: 0, Error: 0, Pass: 22, Ignore: 0
+→ TestFinished-ResultCode: 0
+```
+
+### 一次完整演练的实际结果
+
+场景 A（31℃ / 35% / 200lx）、五条默认规则：命中 4 条、生效 3 条，顺序为 `ac-boost → humidify → ac-basic（conflict 让位）→ light`；设备终态为空调 40 档、加湿器 50 档、书房灯 80 档、窗帘不动。杀进程重开后，设备档位与日志保持上述状态。
 
 ## 仓库
 
