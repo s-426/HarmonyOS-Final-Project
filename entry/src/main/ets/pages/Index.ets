@@ -92,8 +92,9 @@ function targetIndexOf(deviceId: string): number {
 @Entry
 @Component
 struct Index {
-  @State rules: Rule[] = [];
-  @State devices: DeviceState[] = [];
+  // 首帧直接用默认数据，避免"先空后加载"闪一下；读到存档后整体替换
+  @State rules: Rule[] = defaultRules();
+  @State devices: DeviceState[] = defaultDevices();
   @State logs: LogEntry[] = [];
   @State envTemp: number = 26;
   @State envHumidity: number = 55;
@@ -299,14 +300,8 @@ struct Index {
     return DEVICE_LABELS[targetIndexOf(deviceId)];
   }
 
-  @Builder
-  CardTitle(title: string, tip: string) {
-    Row() {
-      Text(title).fontSize(15).fontWeight(FontWeight.Medium).fontColor('#1F2430')
-      Blank()
-      Text(tip).fontSize(11).fontColor('#8A8F99')
-    }.width('100%')
-  }
+  // 说明：标题行必须在 build() 里直接用 Text 写，不能套 @Builder 传字符串参数。
+  // @Builder 的参数是值传递，状态变化时不会重新求值，右侧的计数会一直停在首次渲染的数字。
 
   build() {
     Column() {
@@ -327,7 +322,12 @@ struct Index {
         Column({ space: 12 }) {
           // ---------- 环境 ----------
           Column({ space: 10 }) {
-            this.CardTitle('模拟环境', `${this.envTemp}℃ · ${this.envHumidity}% · ${this.envLux}lx`)
+            Row() {
+              Text('模拟环境').fontSize(15).fontWeight(FontWeight.Medium).fontColor('#1F2430')
+              Blank()
+              Text(`${this.envTemp}℃ · ${this.envHumidity}% · ${this.envLux}lx`)
+                .fontSize(11).fontColor('#8A8F99')
+            }.width('100%')
 
             Row({ space: 8 }) {
               Text('温度').fontSize(12).fontColor('#5A6070').width(32)
@@ -372,7 +372,11 @@ struct Index {
 
           // ---------- 设备 ----------
           Column({ space: 10 }) {
-            this.CardTitle('设备状态', '可控 4 类')
+            Row() {
+              Text('设备状态').fontSize(15).fontWeight(FontWeight.Medium).fontColor('#1F2430')
+              Blank()
+              Text('可控 4 类').fontSize(11).fontColor('#8A8F99')
+            }.width('100%')
             Row({ space: 8 }) {
               ForEach(this.devices, (dev: DeviceState) => {
                 Column({ space: 3 }) {
@@ -407,7 +411,12 @@ struct Index {
           // ---------- 编辑表单 ----------
           if (this.editing) {
             Column({ space: 10 }) {
-              this.CardTitle(this.editId === '' ? '新增规则' : '编辑规则', '保存前会做参数校验')
+              Row() {
+                Text(this.editId === '' ? '新增规则' : '编辑规则')
+                  .fontSize(15).fontWeight(FontWeight.Medium).fontColor('#1F2430')
+                Blank()
+                Text('保存前会做参数校验').fontSize(11).fontColor('#8A8F99')
+              }.width('100%')
 
               TextInput({ text: this.editName, placeholder: '规则名称，如：高温开空调' })
                 .fontSize(13).height(38)
@@ -575,7 +584,11 @@ struct Index {
 
           // ---------- 规则 ----------
           Column({ space: 10 }) {
-            this.CardTitle('联动规则', `共 ${this.rules.length} 条`)
+            Row() {
+              Text('联动规则').fontSize(15).fontWeight(FontWeight.Medium).fontColor('#1F2430')
+              Blank()
+              Text(`共 ${this.rules.length} 条`).fontSize(11).fontColor('#8A8F99')
+            }.width('100%')
 
             ForEach(this.rules, (rule: Rule) => {
               Column({ space: 6 }) {
@@ -609,7 +622,12 @@ struct Index {
 
           // ---------- 日志 ----------
           Column({ space: 10 }) {
-            this.CardTitle('执行日志', this.logs.length === 0 ? '尚未演练' : `按顺序 ${this.logs.length} 条`)
+            Row() {
+              Text('执行日志').fontSize(15).fontWeight(FontWeight.Medium).fontColor('#1F2430')
+              Blank()
+              Text(this.logs.length === 0 ? '尚未演练' : `按顺序 ${this.logs.length} 条`)
+                .fontSize(11).fontColor('#8A8F99')
+            }.width('100%')
 
             if (this.logs.length === 0) {
               Text('点「执行演练」后，这里会按顺序记录触发条件、设备变化与冲突处理')
