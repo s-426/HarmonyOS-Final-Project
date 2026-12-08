@@ -64,6 +64,42 @@ function statusColor(status: string): string {
   return '#8A8F99';
 }
 
+function deviceIcon(deviceId: string): string {
+  if (deviceId === 'light') {
+    return '💡';
+  }
+  if (deviceId === 'ac') {
+    return '❄';
+  }
+  if (deviceId === 'humidifier') {
+    return '💧';
+  }
+  return '🪟';
+}
+
+function priorityColor(priority: number): string {
+  if (priority >= 9) {
+    return '#D93F3F';
+  }
+  if (priority >= 6) {
+    return '#D98E04';
+  }
+  return '#2F6BFF';
+}
+
+function statusBg(status: string): string {
+  if (status === LogStatus.APPLIED) {
+    return '#E8F6EE';
+  }
+  if (status === LogStatus.CONFLICT) {
+    return '#FDF1DC';
+  }
+  if (status === LogStatus.INVALID) {
+    return '#FBE9E9';
+  }
+  return '#F1F2F4';
+}
+
 function metricOf(index: number): string {
   if (index === 1) {
     return Metrics.HUMIDITY;
@@ -307,12 +343,16 @@ struct Index {
     Column() {
       Row() {
         Column() {
-          Text('宿舍联动实验室').fontSize(22).fontWeight(FontWeight.Bold).fontColor('#1F2430')
-          Text('调整 Mock 环境，规则引擎自动联动四类设备').fontSize(11).fontColor('#8A8F99').margin({ top: 2 })
+          Row({ space: 6 }) {
+            Text('寝安').fontSize(22).fontWeight(FontWeight.Bold).fontColor('#16324F')
+            Text('·').fontSize(20).fontColor('#8A949F')
+            Text('宿舍联动台').fontSize(17).fontWeight(FontWeight.Medium).fontColor('#16324F')
+          }
+          Text('把「如果……就……」写成规则，让它替你看宿舍').fontSize(11).fontColor('#8A8F99').margin({ top: 2 })
         }.alignItems(HorizontalAlign.Start).layoutWeight(1)
 
         Button('重置').fontSize(12).height(30).padding({ left: 12, right: 12 })
-          .backgroundColor('#E9EBF0').fontColor('#5A6070')
+          .backgroundColor('#FBE0EC').fontColor('#9C5B79')
           .onClick(() => this.resetAll())
       }
       .width('100%')
@@ -323,7 +363,7 @@ struct Index {
           // ---------- 环境 ----------
           Column({ space: 10 }) {
             Row() {
-              Text('模拟环境').fontSize(15).fontWeight(FontWeight.Medium).fontColor('#1F2430')
+              Text('宿舍 Mock 环境').fontSize(15).fontWeight(FontWeight.Medium).fontColor('#1F2430')
               Blank()
               Text(`${this.envTemp}℃ · ${this.envHumidity}% · ${this.envLux}lx`)
                 .fontSize(11).fontColor('#8A8F99')
@@ -360,12 +400,12 @@ struct Index {
             }.width('100%')
 
             Row({ space: 8 }) {
-              Button('场景A 高温干燥').fontSize(11).height(28).layoutWeight(1)
+              Button('午休闷热 31℃/35%').fontSize(11).height(28).layoutWeight(1)
                 .backgroundColor('#FFF3E6').fontColor('#B76A00')
-                .onClick(() => this.applyScenario(31, 35, 200, '场景A（31℃/35%/200lx）'))
-              Button('场景B 凉爽').fontSize(11).height(28).layoutWeight(1)
+                .onClick(() => this.applyScenario(31, 35, 200, '「午休闷热」场景（31℃/35%/200lx）'))
+              Button('夜读凉爽 22℃/60%').fontSize(11).height(28).layoutWeight(1)
                 .backgroundColor('#EAF4FF').fontColor('#1462B4')
-                .onClick(() => this.applyScenario(22, 60, 500, '场景B（22℃/60%/500lx）'))
+                .onClick(() => this.applyScenario(22, 60, 500, '「夜读凉爽」场景（22℃/60%/500lx）'))
             }.width('100%')
           }
           .width('100%').padding(14).backgroundColor(Color.White).borderRadius(12)
@@ -373,21 +413,22 @@ struct Index {
           // ---------- 设备 ----------
           Column({ space: 10 }) {
             Row() {
-              Text('设备状态').fontSize(15).fontWeight(FontWeight.Medium).fontColor('#1F2430')
+              Text('四台设备').fontSize(15).fontWeight(FontWeight.Medium).fontColor('#1F2430')
               Blank()
               Text('可控 4 类').fontSize(11).fontColor('#8A8F99')
             }.width('100%')
             Row({ space: 8 }) {
               ForEach(this.devices, (dev: DeviceState) => {
                 Column({ space: 3 }) {
+                  Text(deviceIcon(dev.id)).fontSize(15).opacity(dev.power ? 1 : 0.35)
                   Text(dev.label).fontSize(12).fontColor('#5A6070')
                   Text(dev.power ? '开' : '关')
                     .fontSize(18).fontWeight(FontWeight.Bold)
-                    .fontColor(dev.power ? '#2F6BFF' : '#9AA0A6')
+                    .fontColor(dev.power ? '#BE3A6E' : '#A99AA0')
                   Text(`${dev.level}档`).fontSize(10).fontColor('#9AA0A6')
                 }
                 .layoutWeight(1).padding({ top: 10, bottom: 10 })
-                .backgroundColor(dev.power ? '#EAF1FF' : '#F3F4F6')
+                .backgroundColor(dev.power ? '#FCE3F0' : '#F8F1F5')
                 .borderRadius(10)
               }, (dev: DeviceState) => `${dev.id}-${dev.power}-${dev.level}`)
             }.width('100%')
@@ -401,7 +442,7 @@ struct Index {
                 .backgroundColor('#2F6BFF')
                 .onClick(() => this.run())
               Button('新增规则').layoutWeight(1).height(42).fontSize(15)
-                .backgroundColor('#E9EBF0').fontColor('#2F3542')
+                .backgroundColor('#FBE0EC').fontColor('#8A4F6B')
                 .onClick(() => this.openNew())
             }.width('100%')
             Text(this.message).fontSize(11).fontColor('#6B7280').width('100%')
@@ -570,7 +611,7 @@ struct Index {
 
               Row({ space: 10 }) {
                 Button('取消').layoutWeight(1).height(38).fontSize(14)
-                  .backgroundColor('#E9EBF0').fontColor('#2F3542')
+                  .backgroundColor('#FBE0EC').fontColor('#8A4F6B')
                   .onClick(() => {
                     this.editing = false;
                   })
@@ -585,7 +626,7 @@ struct Index {
           // ---------- 规则 ----------
           Column({ space: 10 }) {
             Row() {
-              Text('联动规则').fontSize(15).fontWeight(FontWeight.Medium).fontColor('#1F2430')
+              Text('我的规则库').fontSize(15).fontWeight(FontWeight.Medium).fontColor('#1F2430')
               Blank()
               Text(`共 ${this.rules.length} 条`).fontSize(11).fontColor('#8A8F99')
             }.width('100%')
@@ -615,6 +656,7 @@ struct Index {
               .width('100%').padding(12)
               .backgroundColor(Color.White)
               .borderRadius(10)
+              .border({ width: { left: 4 }, color: priorityColor(rule.priority) })
               .opacity(rule.enabled ? 1 : 0.55)
             }, (rule: Rule) => `${rule.id}-${rule.enabled}`)
           }
@@ -623,7 +665,7 @@ struct Index {
           // ---------- 日志 ----------
           Column({ space: 10 }) {
             Row() {
-              Text('执行日志').fontSize(15).fontWeight(FontWeight.Medium).fontColor('#1F2430')
+              Text('联动流水').fontSize(15).fontWeight(FontWeight.Medium).fontColor('#1F2430')
               Blank()
               Text(this.logs.length === 0 ? '尚未演练' : `按顺序 ${this.logs.length} 条`)
                 .fontSize(11).fontColor('#8A8F99')
@@ -637,16 +679,24 @@ struct Index {
             ForEach(this.logs, (log: LogEntry) => {
               Column({ space: 3 }) {
                 Row({ space: 8 }) {
-                  Text(`${log.seq}`).fontSize(11).fontColor('#9AA0A6').width(14)
+                  Text(`${log.seq}`).fontSize(11).fontColor('#FFFFFF').width(18).height(18)
+                    .textAlign(TextAlign.Center)
+                    .borderRadius(9)
+                    .backgroundColor(log.status === LogStatus.CONFLICT ? '#D98E04' : '#B8BFC9')
                   Text(log.ruleName).fontSize(12).fontWeight(FontWeight.Medium).layoutWeight(1)
-                  Text(statusText(log.status)).fontSize(11).fontColor(statusColor(log.status))
+                  Text(statusText(log.status)).fontSize(10).fontColor(statusColor(log.status))
+                    .padding({ left: 8, right: 8, top: 2, bottom: 2 })
+                    .borderRadius(8)
+                    .backgroundColor(statusBg(log.status))
                 }.width('100%')
                 Text(log.reason).fontSize(11).fontColor('#6B7280').width('100%')
                 if (log.before !== '' && log.after !== '') {
                   Text(`${log.before} → ${log.after}`).fontSize(11).fontColor('#9AA0A6').width('100%')
                 }
               }
-              .width('100%').padding({ top: 6, bottom: 6 })
+              .width('100%').padding({ left: 6, right: 6, top: 6, bottom: 6 })
+              .borderRadius(8)
+              .backgroundColor(log.status === LogStatus.CONFLICT ? '#FFFAF0' : '#FFFFFF')
               .border({ width: { bottom: 1 }, color: '#F0F1F4' })
             }, (log: LogEntry) => `${log.seq}-${log.ruleId}-${log.status}`)
           }
@@ -661,6 +711,6 @@ struct Index {
     }
     .width('100%')
     .height('100%')
-    .backgroundColor('#F5F6F8')
+    .backgroundColor('#FDEBF3')
   }
 }

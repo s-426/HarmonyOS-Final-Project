@@ -1,4 +1,4 @@
-# 宿舍联动实验室（SmartDormLab）
+# 寝安·宿舍联动台（SmartDormLab）
 
 《鸿蒙高级应用开发工程师认证》期末大作业 · 主题三：联动实验室——智能宿舍自动化规则编排 App
 
@@ -20,11 +20,11 @@
 
 | 首页（滑杆 + 四类设备 + 规则列表） | 场景 A 演练后（命中 4 条、生效 3 条） |
 |---|---|
-| ![](docs/screenshots/01-首页.jpeg) | ![](docs/screenshots/02-场景A演练后.jpeg) |
+| ![](docs/screenshots/01-首页.jpeg) | ![](docs/screenshots/02-演练后.jpeg) |
 
 | 执行日志（顺序 / 命中条件 / 冲突让位） | 杀进程重开后的恢复 |
 |---|---|
-| ![](docs/screenshots/03-执行日志.jpeg) | ![](docs/screenshots/04-重启恢复.jpeg) |
+| ![](docs/screenshots/03-联动流水.jpeg) | ![](docs/screenshots/04-重启恢复.jpeg) |
 
 架构图：![](docs/screenshots/架构图.png)
 
@@ -88,7 +88,7 @@ aa test -b com.shanyuanlu.myapplication -m entry_test -s unittest OpenHarmonyTes
 
 ### 一次完整演练的实际结果
 
-场景 A（31℃ / 35% / 200lx）、五条默认规则：命中 4 条、生效 3 条，顺序为 `ac-boost → humidify → ac-basic（conflict 让位）→ light`；设备终态为空调 40 档、加湿器 50 档、书房灯 80 档、窗帘不动。杀进程重开后，设备档位与日志保持上述状态。
+「午休闷热」场景（31℃ / 35% / 200lx）、五条默认规则：命中 4 条、生效 3 条，顺序为 `ac-boost → humidify → ac-basic（conflict 让位）→ light`；设备终态为空调 40 档、加湿器 50 档、书房灯 80 档、窗帘不动。杀进程重开后，设备档位与日志保持上述状态。
 
 ## 仓库
 
